@@ -1,0 +1,39 @@
+name: Pareek Bazaar Android Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Create Flutter Project
+        run: flutter create pareek_bazaar --org com.pareekbazaar
+
+      - name: Copy App Source
+        run: cp apna_bazaar_flutter/lib/main.dart pareek_bazaar/lib/main.dart
+
+      - name: Install Dependency
+        working-directory: pareek_bazaar
+        run: flutter pub add url_launcher
+
+      - name: Build APK
+        working-directory: pareek_bazaar
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pareek-Bazaar-APK
+          path: pareek_bazaar/build/app/outputs/flutter-apk/app-release.apk
